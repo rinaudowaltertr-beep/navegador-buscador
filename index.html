@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Navegador Buscador" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <title>Navegador Buscador - Real Company Argentina</title>
+
+  <script>
+    // Configuración automática para instalar como App sin archivos extra que traben actualizaciones
+    const manifestData = {
+      name: "Navegador Buscador",
+      short_name: "Navegador",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [
+        { src: "logo.png", sizes: "192x192", type: "image/png" },
+        { src: "logo.png", sizes: "512x512", type: "image/png" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const linkEl = document.createElement('link');
+    linkEl.rel = 'manifest';
+    linkEl.href = manifestURL;
+    document.head.appendChild(linkEl);
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-bar: #1e293b;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #334155;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    body.light-mode {
+      --bg-main: #f1f5f9;
+      --bg-bar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* BARRA SUPERIOR */
+    .top-bar {
+      background-color: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .top-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .brand-mini img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    /* CONTROLES DE ZOOM */
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 6px;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: bold;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:active {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 38px;
+      text-align: center;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .install-top-btn {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* BARRA DE DIRECCIONES */
+    .address-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .url-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 4px 12px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      padding: 4px 0;
+    }
+
+    .clear-input-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 0 6px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .go-btn, .reload-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .go-btn {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ZONA PRINCIPAL CON ZOOM */
+    .viewport-wrapper {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      background-color: var(--bg-main);
+    }
+
+    .zoom-container {
+      width: 100%;
+      min-height: 100%;
+      transform-origin: top left;
+      transition: transform 0.15s ease;
+    }
+
+    /* PANTALLA DE INICIO */
+    .home-screen {
+      padding: 24px 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .hero-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .hero-logo img {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-logo h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-logo p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .home-search-box {
+      width: 100%;
+      display: flex;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 6px 8px 6px 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .home-search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .home-search-box button {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* ACCESOS RÁPIDOS */
+    .section-title {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: -12px;
+    }
+
+    .shortcuts-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .shortcut-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+
+    .shortcut-item:active {
+      transform: scale(0.95);
+    }
+
+    .shortcut-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .shortcut-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    /* CONTENEDOR WEB (IFRAME) */
+    .web-view {
+      display: none;
+      width: 100%;
+      height: calc(100dvh - 138px);
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .web-view iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    .external-banner {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .external-banner button {
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* BARRA INFERIOR DE HERRAMIENTAS */
+    .bottom-bar {
+      background-color: var(--bg-bar);
+      border-top: 1px solid var(--border);
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px;
+      z-index: 20;
+    }
+
+    .tool-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 10px;
+      cursor: pointer;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .tool-btn span {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tabs-badge {
+      border: 1.5px solid var(--text-main);
+      border-radius: 5px;
+      padding: 0 5px;
+    
